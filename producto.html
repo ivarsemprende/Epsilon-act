@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="es">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Producto | Epsilon Store</title>
+<meta name="description" content="Epsilon Store — relojes y joyería con stock inmediato.">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="icon" href="assets/logo.png">
+
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-base": "#0B0C0E",
+          "surface-elevated": "#121417",
+          "surface-card": "#16191E",
+          "surface-container-lowest": "#0d0e10",
+          "titanium-border": "#272B33",
+          "platinum-muted": "#94A3B8",
+          "primary": "#e2c399",
+          "primary-container": "#C5A880",
+          "on-primary-container": "#2a1d08",
+          "champagne-gold": "#C5A880",
+          "champagne-light": "#DFC9A9",
+          "emerald-stock": "#10B981",
+          "whatsapp-green": "#25D366",
+          "on-surface": "#e3e2e5",
+          "error": "#ffb4ab"
+        },
+        borderRadius: { DEFAULT: "0px", lg: "0px", xl: "0px", full: "9999px" },
+        spacing: {
+          "gutter-desktop": "2.5rem", "gutter": "1.5rem",
+          "space-lg": "2rem", "space-xl": "3.5rem", "space-2xl": "6rem"
+        },
+        fontFamily: {
+          "display": ["Playfair Display", "Georgia", "serif"],
+          "title-editorial": ["Playfair Display", "Georgia", "serif"],
+          "headline-md": ["Playfair Display", "Georgia", "serif"],
+          "headline-lg": ["Playfair Display", "Georgia", "serif"],
+          "display-mobile": ["Playfair Display", "Georgia", "serif"],
+          "body-sm": ["Inter", "system-ui", "sans-serif"],
+          "body-md": ["Inter", "system-ui", "sans-serif"],
+          "body-lg": ["Inter", "system-ui", "sans-serif"],
+          "label-caps": ["Inter", "system-ui", "sans-serif"],
+          "label-currency": ["Inter", "system-ui", "sans-serif"],
+          "headline-sm": ["Inter", "system-ui", "sans-serif"]
+        },
+        fontSize: {
+          "body-sm": ["0.8125rem", { lineHeight: "1.5", letterSpacing: "0.02em", fontWeight: "400" }],
+          "display": ["3.5rem", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "400" }],
+          "body-lg": ["1.125rem", { lineHeight: "1.7", letterSpacing: "0.01em", fontWeight: "300" }],
+          "body-md": ["0.9375rem", { lineHeight: "1.65", letterSpacing: "0.015em", fontWeight: "300" }],
+          "title-editorial": ["1.125rem", { lineHeight: "1.5", letterSpacing: "0.02em", fontWeight: "400" }],
+          "label-caps": ["0.6875rem", { lineHeight: "1.4", letterSpacing: "0.18em", fontWeight: "600" }],
+          "label-currency": ["1.25rem", { lineHeight: "1.2", letterSpacing: "0.04em", fontWeight: "500" }],
+          "headline-sm": ["1.25rem", { lineHeight: "1.4", letterSpacing: "0.01em", fontWeight: "500" }],
+          "headline-md": ["1.75rem", { lineHeight: "1.35", fontWeight: "500" }],
+          "headline-lg": ["2.5rem", { lineHeight: "1.25", letterSpacing: "-0.01em", fontWeight: "400" }],
+          "display-mobile": ["2.25rem", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "400" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; display: inline-block; vertical-align: middle; }
+  .radial-vitrine { background: radial-gradient(circle at 50% 50%, rgba(197,168,128,0.07) 0%, rgba(11,12,14,0) 75%); }
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: #0B0C0E; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #272B33; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #C5A880; }
+  :focus-visible { outline: 1px solid #C5A880; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+
+<body class="bg-surface-base text-on-surface selection:bg-primary-container selection:text-surface-base antialiased custom-scrollbar">
+
+<aside class="w-full bg-surface-container-lowest border-b border-titanium-border/70 py-2.5 px-4 text-center uppercase">
+  <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 font-label-caps text-label-caps text-platinum-muted">
+    <span class="text-primary">↗</span>
+    <span>Stock inmediato disponible — Envíos a todo el país &amp; atención por WhatsApp</span>
+    <span class="text-primary hidden sm:inline">↗</span>
+  </div>
+</aside>
+
+<header class="sticky top-0 z-30 bg-surface-base/85 backdrop-blur-md border-b border-titanium-border/80">
+  <div class="flex justify-between items-center w-full px-5 md:px-gutter-desktop max-w-7xl mx-auto h-20">
+    <a class="flex items-center gap-3 group" href="index.html">
+      <img alt="Epsilon Store" class="w-8 h-8 rounded-full border border-primary/50 p-0.5 object-cover" src="assets/logo.png">
+      <span class="font-display text-headline-sm tracking-widest text-on-surface uppercase group-hover:text-primary transition-colors duration-300">Epsilon Store</span>
+    </a>
+    <nav class="hidden md:flex items-center space-x-10" aria-label="Principal">
+      <a class="text-primary font-label-caps text-label-caps tracking-widest border-b border-primary pb-1" href="index.html#catalogo">Catálogo</a>
+      <a class="text-platinum-muted font-label-caps text-label-caps tracking-widest hover:text-primary transition-colors duration-200" href="index.html#quienes-somos">Quiénes Somos</a>
+      <a class="text-platinum-muted font-label-caps text-label-caps tracking-widest hover:text-primary transition-colors duration-200" href="index.html#experiencia">Experiencia</a>
+    </nav>
+    <button type="button" data-cart-open class="flex items-center gap-2.5 px-4 py-2 border border-titanium-border hover:border-primary transition-colors duration-200 active:scale-95 bg-surface-elevated text-on-surface" aria-label="Abrir carrito">
+      <span class="material-symbols-outlined text-primary text-lg">shopping_bag</span>
+      <span class="font-label-caps text-label-caps tracking-widest"><span class="hidden sm:inline">Carrito </span>(<span data-cart-count>0</span>)</span>
+    </button>
+  </div>
+  <nav class="md:hidden flex items-center justify-around border-t border-titanium-border/60 py-2.5" aria-label="Principal móvil">
+    <a class="text-primary font-label-caps text-label-caps tracking-widest" href="index.html#catalogo">Catálogo</a>
+    <a class="text-platinum-muted font-label-caps text-label-caps tracking-widest" href="index.html#quienes-somos">Quiénes Somos</a>
+    <a class="text-platinum-muted font-label-caps text-label-caps tracking-widest" href="index.html#experiencia">Experiencia</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Producto (galería + datos). Lo dibuja el script de abajo. -->
+  <section class="max-w-7xl mx-auto px-5 md:px-gutter-desktop pt-8 pb-space-xl" id="producto-root">
+    <p class="text-platinum-muted font-body-md py-24 text-center">Cargando producto…</p>
+    <noscript><p class="text-platinum-muted font-body-md">Activá JavaScript para ver el producto, o escribinos por WhatsApp.</p></noscript>
+  </section>
+
+  <!-- Especificaciones -->
+  <section class="max-w-7xl mx-auto px-5 md:px-gutter-desktop py-space-xl border-t border-titanium-border/80 hidden" id="specs-section">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-4">
+        <span class="font-label-caps text-label-caps text-primary tracking-widest uppercase block mb-3">Ficha técnica</span>
+        <h2 class="font-display text-headline-lg text-on-surface">Características y especificaciones</h2>
+      </div>
+      <div class="lg:col-span-8">
+        <dl id="specs-body" class="border-t border-titanium-border"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Similares -->
+  <section class="max-w-7xl mx-auto px-5 md:px-gutter-desktop py-space-xl border-t border-titanium-border/80 hidden" id="similares-section">
+    <div class="mb-10">
+      <span class="font-label-caps text-label-caps text-primary tracking-widest uppercase block mb-2">También en stock</span>
+      <h2 class="font-display text-headline-lg text-on-surface">Productos similares</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="similares-grid"></div>
+  </section>
+</main>
+
+<footer class="bg-surface-base border-t border-titanium-border mt-space-lg">
+  <div class="w-full max-w-7xl mx-auto px-5 md:px-gutter-desktop py-space-xl flex flex-col gap-space-lg">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div class="md:col-span-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <img alt="Epsilon Store" class="w-9 h-9 rounded-full border border-primary/40 p-0.5 object-cover" src="assets/logo.png">
+          <span class="font-display text-headline-md tracking-wider text-on-surface">EPSILON STORE</span>
+        </div>
+        <p class="font-body-sm text-body-sm text-platinum-muted max-w-sm font-light">Relojería y joyería moderna con stock inmediato y envíos a todo el país. Lujo y precisión al alcance de tu mano.</p>
+        <div class="pt-2 text-platinum-muted font-body-sm">Fundado por <span class="text-on-surface font-medium">Genaro Ivars &amp; Agustín Fernández</span></div>
+      </div>
+      <div class="md:col-span-3 space-y-4">
+        <h4 class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Navegación</h4>
+        <ul class="space-y-2.5 font-body-sm text-body-sm">
+          <li><a class="text-platinum-muted hover:text-primary transition-colors" href="index.html">Inicio</a></li>
+          <li><a class="text-platinum-muted hover:text-primary transition-colors" href="index.html#catalogo">Catálogo de stock</a></li>
+          <li><a class="text-platinum-muted hover:text-primary transition-colors" href="index.html#quienes-somos">Quiénes somos</a></li>
+          <li><a class="text-platinum-muted hover:text-primary transition-colors" href="index.html#experiencia">Nuestra experiencia</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-4 space-y-4">
+        <h4 class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Envíos &amp; pedidos</h4>
+        <p class="font-body-sm text-body-sm text-platinum-muted font-light">Cada pedido es atendido directamente por WhatsApp para coordinar el medio de pago más cómodo y el método de envío seguro.</p>
+        <div class="pt-2">
+          <a class="inline-flex items-center gap-2 px-4 py-2 border border-titanium-border hover:border-primary text-primary text-body-sm transition-colors" href="https://wa.me/5491150012019" rel="noopener noreferrer" target="_blank">
+            <span class="material-symbols-outlined text-sm">phone_in_talk</span><span>+54 9 11 5001-2019 (WhatsApp directo)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="pt-8 border-t border-titanium-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-platinum-muted">
+      <div>© 2026 Epsilon Store. Todos los derechos reservados. Lujo y precisión a tu alcance.</div>
+      <div class="flex items-center gap-3 text-primary">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-stock"></span>
+        <span class="font-label-caps text-label-caps">Atención activa • San Rafael, Mza. Argentina</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="productos.js"></script>
+<script>
+  (function () {
+    var E = window.Epsilon;
+    var root = document.getElementById('producto-root');
+    var params = new URLSearchParams(location.search);
+    var p = E.getProducto(params.get('id'));
+
+    /* ── Producto inexistente ── */
+    if (!p) {
+      document.title = 'Producto no encontrado | Epsilon Store';
+      root.innerHTML =
+        '<div class="py-24 text-center max-w-xl mx-auto">' +
+          '<span class="material-symbols-outlined text-5xl text-titanium-border mb-4">search_off</span>' +
+          '<h1 class="font-display text-headline-lg text-on-surface mb-3">No encontramos este producto</h1>' +
+          '<p class="font-body-md text-platinum-muted mb-8">Puede que el enlace esté desactualizado. Volvé al catálogo para ver todo el stock disponible.</p>' +
+          '<a href="index.html#catalogo" class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary-container text-on-primary-container font-label-caps text-label-caps tracking-widest uppercase font-semibold">Ver catálogo</a>' +
+        '</div>';
+      return;
+    }
+
+    var state = { v: E.indexVariante(p, params.get('v')), img: 0 };
+    var multi = p.variantes.length > 1;
+
+    document.title = p.nombre + ' | Epsilon Store';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', p.resumen);
+
+    function cur() { return p.variantes[state.v]; }
+
+    /* ── Plantilla principal (galería + info) ── */
+    function mainHTML() {
+      var v = cur();
+      var precio = E.precioDe(p, v);
+      var stock = v.stock !== false;
+      var imgs = v.imagenes;
+
+      var waLines = [
+        'Hola ' + E.CONFIG.tienda + '! Quisiera consultar por este modelo: ' + p.nombre + '.'
+      ];
+      if (multi) waLines.push('Color elegido: ' + v.nombre);
+      var u = E.absUrl(E.productUrl(p.id, multi ? v.id : null));
+      if (u) waLines.push(u);
+      var waHref = E.waLink(waLines.join('\n'));
+
+      var thumbs = imgs.map(function (f, i) {
+        return '<button type="button" data-thumb="' + i + '" aria-label="Ver foto ' + (i + 1) + '" class="thumb shrink-0 w-20 h-20 border bg-surface-container-lowest overflow-hidden transition-colors">' +
+          '<img class="w-full h-full object-cover" loading="lazy" src="' + E.img(f) + '" alt="" onerror="Epsilon.imgFallback(this)"></button>';
+      }).join('');
+
+      var arrows = imgs.length > 1
+        ? '<button type="button" data-nav="-1" aria-label="Foto anterior" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-surface-base/80 border border-titanium-border hover:border-primary text-on-surface flex items-center justify-center backdrop-blur-sm"><span class="material-symbols-outlined">chevron_left</span></button>' +
+          '<button type="button" data-nav="1" aria-label="Foto siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-surface-base/80 border border-titanium-border hover:border-primary text-on-surface flex items-center justify-center backdrop-blur-sm"><span class="material-symbols-outlined">chevron_right</span></button>' +
+          '<span id="img-counter" class="absolute bottom-3 right-3 z-20 px-2 py-0.5 bg-surface-base/80 border border-titanium-border font-label-caps text-label-caps text-platinum-muted"></span>'
+        : '';
+
+      var selector = '';
+      if (multi) {
+        selector =
+          '<div class="mb-8">' +
+            '<div class="flex items-baseline justify-between mb-3">' +
+              '<span class="font-label-caps text-label-caps text-platinum-muted uppercase">Color / variante</span>' +
+              '<span class="font-body-sm text-on-surface font-medium" id="variante-seleccionada">' + E.esc(v.nombre) + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Elegir variante">' +
+              p.variantes.map(function (x, i) {
+                var activa = i === state.v, sin = x.stock === false;
+                return '<button type="button" role="radio" aria-checked="' + activa + '" data-variant="' + i + '"' + (sin ? ' aria-disabled="true"' : '') +
+                  ' class="flex items-center gap-2.5 pl-2.5 pr-4 py-2.5 border transition-colors ' + (activa ? 'border-primary bg-surface-card text-primary' : 'border-titanium-border text-platinum-muted hover:border-primary/60 hover:text-on-surface') + (sin ? ' opacity-50' : '') + '">' +
+                  '<span class="w-5 h-5 border border-titanium-border" style="background:' + E.esc(x.color) + '"></span>' +
+                  '<span class="font-label-caps text-label-caps uppercase' + (sin ? ' line-through' : '') + '">' + E.esc(x.nombre) + '</span></button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
+      var btnPrimario;
+      var btnWa = '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" class="w-full py-4 ' + (precio === null ? 'bg-primary-container text-on-primary-container border-primary/40 hover:bg-primary-container/85 font-semibold' : 'border-titanium-border text-on-surface hover:border-primary') + ' border font-label-caps text-label-caps tracking-widest uppercase transition-colors flex items-center justify-center gap-3 active:scale-95">' +
+        '<span class="w-2 h-2 rounded-full bg-whatsapp-green"></span><span>' + (precio === null ? 'Consultar precio por WhatsApp' : 'Consultar este modelo por WhatsApp') + '</span></a>';
+
+      if (precio === null) {
+        btnPrimario = '';
+      } else if (!stock) {
+        btnPrimario = '<button type="button" disabled class="w-full py-4 border border-titanium-border text-platinum-muted font-label-caps text-label-caps tracking-widest uppercase cursor-not-allowed">Sin stock en esta variante</button>';
+      } else {
+        btnPrimario = '<button type="button" data-add="' + E.esc(p.id) + '" data-v="' + E.esc(v.id) + '" class="w-full py-4 bg-primary-container text-on-primary-container font-label-caps text-label-caps tracking-widest uppercase hover:bg-primary-container/85 border border-primary/40 transition-colors flex items-center justify-center gap-2 font-semibold active:scale-95">' +
+          '<span class="material-symbols-outlined text-lg">add_shopping_cart</span><span>Agregar al carrito</span></button>';
+      }
+
+      var stockBadge = stock
+        ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-titanium-border bg-surface-elevated"><span class="w-1.5 h-1.5 rounded-full bg-emerald-stock"></span><span class="font-label-caps text-label-caps text-emerald-stock uppercase tracking-wider">Stock disponible</span></span>'
+        : '<span class="inline-flex items-center px-2.5 py-1 border border-titanium-border bg-surface-elevated"><span class="font-label-caps text-label-caps text-platinum-muted uppercase tracking-wider">Sin stock</span></span>';
+
+      return '' +
+        '<nav aria-label="Ruta" class="flex flex-wrap items-center gap-2 mb-8 font-label-caps text-label-caps uppercase text-platinum-muted">' +
+          '<a href="index.html#catalogo" class="hover:text-primary transition-colors">Catálogo</a><span>/</span>' +
+          '<a href="index.html#catalogo" class="hover:text-primary transition-colors">' + E.esc(E.catNombre(p.categoria)) + '</a><span>/</span>' +
+          '<span class="text-on-surface normal-case tracking-normal font-body-sm">' + E.esc(p.nombre) + '</span>' +
+        '</nav>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">' +
+          '<div class="lg:col-span-7 min-w-0">' +
+            '<div class="relative aspect-square bg-surface-container-lowest border border-titanium-border overflow-hidden">' +
+              '<div class="absolute inset-0 radial-vitrine"></div>' +
+              '<img id="main-img" class="relative z-10 w-full h-full object-contain" alt="' + E.esc(E.titulo(p, v)) + '">' +
+              arrows +
+            '</div>' +
+            (imgs.length > 1 ? '<div class="mt-3 flex gap-3 overflow-x-auto custom-scrollbar pb-2">' + thumbs + '</div>' : '') +
+          '</div>' +
+          '<div class="lg:col-span-5 lg:sticky lg:top-32">' +
+            '<div class="flex flex-wrap items-center gap-2 mb-5">' + stockBadge +
+              '<span class="inline-flex items-center px-2.5 py-1 border border-titanium-border bg-surface-elevated"><span class="font-label-caps text-label-caps text-platinum-muted uppercase">' + E.esc(p.etiqueta) + '</span></span></div>' +
+            '<h1 class="font-display text-display-mobile md:text-headline-lg text-on-surface">' + E.esc(p.nombre) + '</h1>' +
+            (multi ? '<p class="font-display italic text-title-editorial text-champagne-gold mt-2" id="variante-subtitulo">' + E.esc(v.nombre) + '</p>' : '') +
+            '<div class="mt-6 mb-6 pb-6 border-b border-titanium-border">' +
+              '<span class="font-label-caps text-label-caps text-platinum-muted block uppercase mb-1">Precio</span>' +
+              '<span class="font-label-currency text-3xl text-primary font-medium">' + (precio === null ? 'Consultar precio' : E.fmt(precio)) + '</span>' +
+            '</div>' +
+            '<p class="font-body-md text-body-md text-platinum-muted font-light mb-8">' + E.esc(p.descripcion) + '</p>' +
+            selector +
+            '<div class="flex flex-col gap-3">' + btnPrimario + btnWa + '</div>' +
+            '<ul class="mt-8 space-y-3 font-body-sm text-platinum-muted font-light">' +
+              '<li class="flex items-center gap-3"><span class="material-symbols-outlined text-primary text-lg">verified</span>Fotos 100% reales del stock</li>' +
+              '<li class="flex items-center gap-3"><span class="material-symbols-outlined text-primary text-lg">local_shipping</span>Envíos coordinados a todo el país</li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>';
+    }
+
+    /* ── Galería: actualiza foto principal, miniaturas y contador sin redibujar ── */
+    function paintGallery() {
+      var imgs = cur().imagenes;
+      var n = imgs.length;
+      state.img = ((state.img % n) + n) % n;
+      var main = document.getElementById('main-img');
+      if (main) {
+        main.onerror = function () { E.imgFallback(main); };
+        main.src = E.img(imgs[state.img]);
+        main.alt = E.titulo(p, cur()) + ' — foto ' + (state.img + 1);
+      }
+      root.querySelectorAll('.thumb').forEach(function (b, i) {
+        var on = i === state.img;
+        b.classList.toggle('border-primary', on);
+        b.classList.toggle('border-titanium-border', !on);
+        b.classList.toggle('opacity-60', !on);
+        b.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+      var c = document.getElementById('img-counter');
+      if (c) c.textContent = (state.img + 1) + ' / ' + n;
+    }
+
+    /* ── Especificaciones: filas de la variante primero, después las del producto ── */
+    function paintSpecs() {
+      var v = cur();
+      var propias = v.specs || [];
+      var usadas = {};
+      propias.forEach(function (r) { usadas[r[0]] = true; });
+      var rows = [];
+      if (multi) rows.push(['Color / variante', v.nombre]);
+      rows = rows.concat(propias, (p.specs || []).filter(function (r) { return !usadas[r[0]]; }));
+
+      document.getElementById('specs-body').innerHTML = rows.map(function (r) {
+        return '<div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-6 py-4 border-b border-titanium-border">' +
+          '<dt class="font-label-caps text-label-caps text-platinum-muted uppercase">' + E.esc(r[0]) + '</dt>' +
+          '<dd class="sm:col-span-2 font-body-md text-body-md text-on-surface">' + E.esc(r[1]) + '</dd></div>';
+      }).join('');
+      document.getElementById('specs-section').classList.remove('hidden');
+    }
+
+    function syncUrl() {
+      try {
+        var q = '?id=' + encodeURIComponent(p.id) + (multi ? '&v=' + encodeURIComponent(cur().id) : '');
+        history.replaceState(null, '', q);
+      } catch (e) {}
+    }
+
+    function renderMain(focusVariant) {
+      root.innerHTML = mainHTML();
+      paintGallery();
+      paintSpecs();
+      if (focusVariant !== undefined) {
+        var b = root.querySelector('[data-variant="' + focusVariant + '"]');
+        if (b) b.focus();
+      }
+    }
+
+    /* ── Eventos ── */
+    root.addEventListener('click', function (e) {
+      var th = e.target.closest('[data-thumb]');
+      if (th) { state.img = parseInt(th.getAttribute('data-thumb'), 10); paintGallery(); return; }
+      var nav = e.target.closest('[data-nav]');
+      if (nav) { state.img += parseInt(nav.getAttribute('data-nav'), 10); paintGallery(); return; }
+      var vb = e.target.closest('[data-variant]');
+      if (vb) {
+        var i = parseInt(vb.getAttribute('data-variant'), 10);
+        if (i === state.v) return;
+        state.v = i; state.img = 0;
+        syncUrl();
+        renderMain(i);
+      }
+    });
+    root.addEventListener('keydown', function (e) {
+      if (!document.getElementById('main-img')) return;
+      if (e.key === 'ArrowLeft' && e.target.closest('[data-thumb],[data-nav]')) { state.img--; paintGallery(); }
+      if (e.key === 'ArrowRight' && e.target.closest('[data-thumb],[data-nav]')) { state.img++; paintGallery(); }
+    });
+
+    renderMain();
+
+    /* ── Productos similares (3 tarjetas clicables) ── */
+    var sim = E.similares(p, 3);
+    if (sim.length) {
+      document.getElementById('similares-grid').innerHTML = sim.map(function (x) { return E.cardHTML(x, { compact: true }); }).join('');
+      document.getElementById('similares-section').classList.remove('hidden');
+    }
+  })();
+</script>
+</body>
+</html>
