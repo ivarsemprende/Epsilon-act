@@ -35,7 +35,9 @@
     whatsapp: '5491150012019',          // código de país + número, sin + ni espacios
     carpetaImagenes: 'assets/',
     paginaProducto: 'producto.html',
-    storageKey: 'epsilon-carrito-v1'
+    storageKey: 'epsilon-carrito-v1',
+    // Promo de Navidad: poné activa: false para quitar el descuento, los badges y el cartel de bienvenida.
+    promo: { activa: true, porcentaje: 15, nombre: 'Navidad', sessionKey: 'epsilon-bienvenida-v1' }
   };
 
   var CONSULTAR = 'Consultar por WhatsApp';
@@ -307,6 +309,16 @@
     var pr = (v && v.precio !== undefined) ? v.precio : p.precio;
     return (pr === null || pr === undefined) ? null : pr;
   }
+  // ── Promo: el precio de lista queda en PRODUCTOS; el descuento se calcula acá ──
+  function promoActiva() { return !!(CONFIG.promo && CONFIG.promo.activa && CONFIG.promo.porcentaje > 0); }
+  function precioFinal(precio) {
+    if (precio === null || precio === undefined) return null;
+    return promoActiva() ? Math.round(precio * (100 - CONFIG.promo.porcentaje) / 100) : precio;
+  }
+  function badgePromo() {
+    if (!promoActiva()) return '';
+    return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-vino-navidad/95 border border-champagne-gold/60 text-champagne-light font-label-caps text-label-caps uppercase whitespace-nowrap">✦ ' + CONFIG.promo.porcentaje + '% OFF</span>';
+  }
   function hayStock(p) { return p.variantes.some(function (v) { return v.stock !== false; }); }
   function titulo(p, v) { return p.variantes.length > 1 ? p.nombre + ' — ' + v.nombre : p.nombre; }
   function catNombre(id) {
@@ -386,6 +398,7 @@
             '<div class="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-2.5 py-1 bg-surface-base/90 border border-titanium-border backdrop-blur-sm">' + badgeStock + '</div>' +
             '<div class="absolute top-4 right-4 z-20 px-2 py-1 bg-surface-base/90 border border-titanium-border backdrop-blur-sm">' +
               '<span class="font-label-caps text-label-caps text-platinum-muted uppercase">' + esc(p.etiqueta) + '</span></div>' +
+            (precio !== null && promoActiva() ? '<div class="absolute bottom-4 left-4 z-20">' + badgePromo() + '</div>' : '') +
           '</div>' +
         '</a>' +
         '<div class="p-6 flex-1">' +
@@ -394,8 +407,9 @@
           '<p class="font-body-sm text-body-sm text-platinum-muted line-clamp-3 leading-relaxed font-light">' + esc(p.resumen) + '</p>' +
         '</div>' +
         '<div class="p-6 pt-5 border-t border-titanium-border/40 flex items-center justify-between gap-3">' +
-          '<div><span class="font-label-caps text-label-caps text-platinum-muted block uppercase">Precio</span>' +
-          '<span class="font-label-currency text-label-currency text-primary font-medium">' + (precio === null ? 'Consultar' : fmt(precio)) + '</span></div>' +
+          '<div><span class="font-label-caps text-label-caps text-platinum-muted block uppercase">' + (precio !== null && promoActiva() ? 'Precio ' + esc(CONFIG.promo.nombre) : 'Precio') + '</span>' +
+          (precio !== null && promoActiva() ? '<span class="block font-body-sm text-xs text-platinum-muted line-through">' + fmt(precio) + '</span>' : '') +
+          '<span class="font-label-currency text-label-currency text-primary font-medium">' + (precio === null ? 'Consultar' : fmt(precioFinal(precio))) + '</span></div>' +
           (compact ? '<a href="' + url + '" class="' + BTN + '">Ver detalle<span class="material-symbols-outlined text-sm">arrow_forward</span></a>' : accionCard(p, false)) +
         '</div>' +
       '</article>';
@@ -426,7 +440,7 @@
       var v = getVariante(p, i.v);
       var price = precioDe(p, v);
       if (price === null || v.stock === false) return;
-      out.push({ key: i.p + '|' + i.v, p: p, v: v, q: i.q, price: price, title: titulo(p, v) });
+      out.push({ key: i.p + '|' + i.v, p: p, v: v, q: i.q, lista: price, price: precioFinal(price), title: titulo(p, v) });
     });
     return out;
   }
@@ -460,11 +474,18 @@
     var ls = lineas();
     var count = ls.reduce(function (a, l) { return a + l.q; }, 0);
     var total = ls.reduce(function (a, l) { return a + l.price * l.q; }, 0);
+    var totalLista = ls.reduce(function (a, l) { return a + l.lista * l.q; }, 0);
 
     document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = count; });
     var sub = document.getElementById('cart-subtotal'), tot = document.getElementById('cart-total');
-    if (sub) sub.textContent = fmt(total);
+    if (sub) sub.textContent = fmt(totalLista);
     if (tot) tot.textContent = fmt(total);
+    var dRow = document.getElementById('cart-discount-row'), dVal = document.getElementById('cart-discount');
+    if (dRow) {
+      var hayDto = promoActiva() && totalLista > total;
+      dRow.classList.toggle('hidden', !hayDto);
+      if (dVal) dVal.textContent = '− ' + fmt(totalLista - total);
+    }
 
     var box = document.getElementById('cart-items-container');
     var btn = document.getElementById('whatsapp-checkout-btn');
@@ -488,7 +509,7 @@
             '<img class="w-full h-full object-cover" src="' + img(l.v.imagenes[0]) + '" alt="" onerror="Epsilon.imgFallback(this)"></a>' +
           '<div class="flex-1 min-w-0">' +
             '<a href="' + url + '" class="font-display text-body-md text-on-surface leading-snug line-clamp-2 hover:text-primary transition-colors">' + esc(l.title) + '</a>' +
-            '<span class="font-body-sm text-champagne-gold font-medium block mt-0.5">' + fmt(l.price * l.q) + (l.q > 1 ? ' <span class="text-platinum-muted font-light">(' + l.q + ' × ' + fmt(l.price) + ')</span>' : '') + '</span>' +
+            '<span class="font-body-sm text-champagne-gold font-medium block mt-0.5">' + (promoActiva() ? '<span class="text-platinum-muted line-through text-xs font-light mr-1.5">' + fmt(l.lista * l.q) + '</span>' : '') + fmt(l.price * l.q) + (l.q > 1 ? ' <span class="text-platinum-muted font-light">(' + l.q + ' × ' + fmt(l.price) + ')</span>' : '') + '</span>' +
           '</div>' +
           '<div class="flex items-center border border-titanium-border bg-surface-elevated">' +
             '<button type="button" data-qty="-1" data-key="' + esc(l.key) + '" aria-label="Quitar una unidad" class="w-7 h-7 text-platinum-muted hover:text-on-surface">−</button>' +
@@ -504,14 +525,18 @@
   function checkout() {
     var ls = lineas();
     if (!ls.length) return;
-    var total = 0;
+    var total = 0, totalLista = 0;
     var txt = ['Hola ' + CONFIG.tienda + '! Quisiera encargar las siguientes piezas:', ''];
     ls.forEach(function (l) {
       total += l.price * l.q;
+      totalLista += l.lista * l.q;
       txt.push('• ' + l.q + 'x ' + l.title + ' — ' + fmt(l.price * l.q));
       var u = absUrl(productUrl(l.p.id, l.p.variantes.length > 1 ? l.v.id : null));
       if (u) txt.push('  ' + u);
     });
+    if (promoActiva() && totalLista > total) {
+      txt.push('', 'Promo ' + CONFIG.promo.nombre + ' ' + CONFIG.promo.porcentaje + '% OFF incluida (ahorro: ' + fmt(totalLista - total) + ').');
+    }
     txt.push('', 'Total estimado: ' + fmt(total), '', 'Por favor, coordinemos forma de pago y despacho.');
     window.open(waLink(txt.join('\n')), '_blank', 'noopener');
   }
@@ -558,6 +583,7 @@
         '<div class="p-6 border-t border-titanium-border bg-surface-base space-y-4">' +
           '<div class="space-y-2">' +
             '<div class="flex justify-between font-body-sm text-platinum-muted"><span>Subtotal</span><span id="cart-subtotal">$ 0</span></div>' +
+            '<div id="cart-discount-row" class="hidden flex justify-between font-body-sm text-champagne-light"><span>Descuento ' + esc(CONFIG.promo.nombre) + ' (' + CONFIG.promo.porcentaje + '%)</span><span id="cart-discount">− $ 0</span></div>' +
             '<div class="flex justify-between font-body-sm text-platinum-muted"><span>Entrega / Envío</span><span class="text-primary font-medium">A convenir</span></div>' +
             '<div class="flex justify-between font-display text-headline-sm text-on-surface pt-2 border-t border-titanium-border"><span>Total</span><span class="text-primary" id="cart-total">$ 0</span></div>' +
           '</div>' +
@@ -580,6 +606,66 @@
     toastEl = document.getElementById('toast');
     toastMsg = document.getElementById('toast-message');
     document.getElementById('whatsapp-checkout-btn').addEventListener('click', checkout);
+  }
+
+  /* ─────────────── CARTEL DE BIENVENIDA NAVIDEÑO ─────────────── */
+  function mostrarBienvenida(opts) {
+    opts = opts || {};
+    if (!promoActiva() || document.getElementById('promo-modal')) return;
+    try { if (sessionStorage.getItem(CONFIG.promo.sessionKey)) return; sessionStorage.setItem(CONFIG.promo.sessionKey, '1'); } catch (e) {}
+    var pct = CONFIG.promo.porcentaje;
+    var destino = opts.irA || '#catalogo';
+
+    setTimeout(function () {
+      var previo = document.activeElement;
+      var m = document.createElement('div');
+      m.id = 'promo-modal';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.setAttribute('aria-labelledby', 'promo-titulo');
+      m.className = 'fixed inset-0 z-[70] flex items-center justify-center p-5';
+      m.innerHTML =
+        '<div data-promo-close class="absolute inset-0 bg-surface-base/80 backdrop-blur-sm"></div>' +
+        '<div class="nav-modal-in navidad-linea relative w-full max-w-md max-h-full overflow-y-auto bg-surface-elevated border border-champagne-gold/50 px-7 py-10 text-center">' +
+          '<span class="nav-sparkle" style="top:22px;left:26px;font-size:14px">✦</span>' +
+          '<span class="nav-sparkle" style="top:60px;right:56px;font-size:10px;animation-delay:1s">✦</span>' +
+          '<span class="nav-sparkle" style="bottom:70px;left:34px;font-size:9px;animation-delay:2s">✦</span>' +
+          '<span class="nav-sparkle" style="bottom:36px;right:30px;font-size:13px;animation-delay:.6s">✦</span>' +
+          '<button type="button" data-promo-close aria-label="Cerrar" class="absolute top-3 right-3 p-1 text-platinum-muted hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-2xl">close</span></button>' +
+          '<div class="flex justify-center mb-5"><span class="logo-navidad"><img src="' + CONFIG.carpetaImagenes + 'logo.png" alt="' + esc(CONFIG.tienda) + '" class="w-16 h-16 rounded-full border border-primary/50 p-0.5 object-cover" onerror="this.parentNode.style.display=\'none\'"></span></div>' +
+          '<span class="font-label-caps text-label-caps text-champagne-gold tracking-widest uppercase block mb-3">' + esc(CONFIG.promo.nombre) + ' en ' + esc(CONFIG.tienda) + '</span>' +
+          '<h2 id="promo-titulo" class="font-display text-headline-md text-on-surface mb-4">Felices Fiestas</h2>' +
+          '<div class="font-display italic text-5xl text-primary leading-none">' + pct + '% OFF</div>' +
+          '<p class="font-label-caps text-label-caps text-on-surface uppercase mt-3 mb-5 tracking-widest">en todos los productos</p>' +
+          '<p class="font-body-md text-body-md text-platinum-muted font-light mb-7">Esta Navidad queremos acompañarte en cada regalo. Elegí tu reloj o joya favorita y el descuento se aplica automáticamente en tu carrito.</p>' +
+          '<div class="flex flex-col gap-3">' +
+            '<a href="' + esc(destino) + '" data-promo-close class="w-full py-3.5 bg-primary-container text-on-primary-container border border-primary/40 hover:bg-primary-container/85 font-label-caps text-label-caps tracking-widest uppercase font-semibold transition-colors active:scale-95">Ver productos</a>' +
+            '<button type="button" data-promo-close class="w-full py-3.5 border border-titanium-border text-platinum-muted hover:text-on-surface hover:border-primary font-label-caps text-label-caps tracking-widest uppercase transition-colors">Seguir navegando</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.body.style.overflow = 'hidden';
+
+      function cerrar() {
+        document.removeEventListener('keydown', teclas);
+        m.remove();
+        document.body.style.overflow = '';
+        if (previo && previo.focus) { try { previo.focus(); } catch (e) {} }
+      }
+      function teclas(e) {
+        if (e.key === 'Escape') { cerrar(); return; }
+        if (e.key !== 'Tab') return;
+        var f = m.querySelectorAll('a[href], button');
+        if (!f.length) return;
+        var a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+      m.addEventListener('click', function (e) { if (e.target.closest('[data-promo-close]')) cerrar(); });
+      document.addEventListener('keydown', teclas);
+      var cta = m.querySelector('a[data-promo-close]');
+      if (cta) cta.focus();
+    }, 700);
   }
 
   function init() {
@@ -612,7 +698,7 @@
   global.Epsilon = {
     CONFIG: CONFIG, CATEGORIAS: CATEGORIAS, PRODUCTOS: PRODUCTOS, CONSULTAR: CONSULTAR,
     getProducto: getProducto, getVariante: getVariante, indexVariante: indexVariante,
-    precioDe: precioDe, hayStock: hayStock, titulo: titulo, catNombre: catNombre,
+    precioDe: precioDe, promoActiva: promoActiva, precioFinal: precioFinal, badgePromo: badgePromo, mostrarBienvenida: mostrarBienvenida, hayStock: hayStock, titulo: titulo, catNombre: catNombre,
     similares: similares, cardHTML: cardHTML,
     fmt: fmt, img: img, imgFallback: imgFallback, esc: esc,
     productUrl: productUrl, absUrl: absUrl, waLink: waLink,
