@@ -37,14 +37,29 @@
     paginaProducto: 'producto.html',
     storageKey: 'epsilon-carrito-v1',
     // Promo de Navidad: poné activa: false para quitar el descuento, los badges y el cartel de bienvenida.
-    promo: { activa: true, porcentaje: 15, nombre: 'Navidad', sessionKey: 'epsilon-bienvenida-v1' }
+    promo: { activa: true, porcentaje: 15, nombre: 'Navidad', sessionKey: 'epsilon-bienvenida-v1' },
+    // Upsell del carrito: con CUALQUIER producto en el carrito se ofrecen estos productos con descuento extra.
+    // productosRecomendados: se muestran (en este orden) los que todavía no están en el carrito, hasta maxTarjetas.
+    // acumulaPromo: true  -> el descuento del combo se aplica sobre el precio ya rebajado por la promo.
+    //               false -> se cobra el MENOR entre el precio con promo y el precio con el descuento del combo.
+    upsell: {
+      activo: true,
+      productosRecomendados: ['lentes-sin-marco', 'pulseras-trebol', 'pulsera-cadena'],
+      descuento: 10,
+      acumulaPromo: true,
+      maxPorPedido: 1,
+      maxTarjetas: 2,
+      texto: 'Sumalo a tu pedido por tan solo',
+      textos: { 'lentes-sin-marco': 'Acompañalo con unos anteojos sin marco por tan solo' }
+    }
   };
 
   var CONSULTAR = 'Consultar por WhatsApp';
 
   var CATEGORIAS = [
     { id: 'relojes', nombre: 'Relojes' },
-    { id: 'joyeria', nombre: 'Joyería' }
+    { id: 'joyeria', nombre: 'Joyería' },
+    { id: 'accesorios', nombre: 'Accesorios' }
   ];
 
   /* ───────────────────────────── CATÁLOGO ───────────────────────────── */
@@ -270,6 +285,29 @@
         ['Material', CONSULTAR],
         ['Incluye', CONSULTAR]
       ]
+    },
+    {
+      id: 'lentes-sin-marco',
+      nombre: 'Lentes sin marco de moda',
+      categoria: 'accesorios',
+      etiqueta: 'Accesorios',
+      precio: 8500,
+      resumen: 'Anteojos sin marco con lentes rectangulares de bordes facetados y detalles dorados. Tres colores de lente a elección.',
+      descripcion: 'Lentes sin marco de estilo moderno: lentes rectangulares de bordes facetados, puente y bisagras en dorado y patillas negras. Elegí entre lente celeste, marrón o negro.',
+      variantes: [
+        // 📷 IMÁGENES: copiá estos archivos a la carpeta assets/ (la primera de cada lista es la foto principal).
+        // Si querés usar otros nombres, cambialos acá y subí el archivo con ese mismo nombre.
+        { id: 'celeste', nombre: 'Lente Celeste', color: '#9fb4cf', imagenes: ['lentes-celeste1.jpeg', 'lentes-celeste2.jpeg'] },
+        { id: 'marron', nombre: 'Lente Marrón', color: '#6b3f22', imagenes: ['lentes-marron1.jpeg', 'lentes-marron2.jpeg'] },
+        { id: 'negro', nombre: 'Lente Negro', color: '#1b1b1d', imagenes: ['lentes-negro1.jpeg', 'lentes-negro2_.jpeg'] }
+      ],
+      specs: [
+        ['Estilo', 'Sin marco (rimless), lentes rectangulares con bordes facetados'],
+        ['Detalles', 'Puente y bisagras dorados, patillas negras'],
+        ['Material del armazón', CONSULTAR],
+        ['Protección UV', CONSULTAR],
+        ['Incluye', CONSULTAR]
+      ]
     }
   ];
 
@@ -416,7 +454,8 @@
   }
 
   /* ───────────────────────────── CARRITO ───────────────────────────── */
-  var carrito = cargar();       // [{p: idProducto, v: idVariante, q: cantidad}]
+  var carrito = cargar();       // [{p: idProducto, v: idVariante, q: cantidad, c: true si entró por el combo}]
+  var upsellVar = {};           // id de producto recomendado -> id de variante elegida en su tarjeta
   var drawer, backdrop, toastEl, toastMsg, ultimoFoco = null, toastTimer = null;
 
   function cargar() {
@@ -424,7 +463,7 @@
       var arr = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]');
       if (!Array.isArray(arr)) return [];
       return arr.filter(function (i) { return i && typeof i.p === 'string' && typeof i.v === 'string' && i.q > 0; })
-        .map(function (i) { return { p: i.p, v: i.v, q: Math.min(99, Math.floor(i.q)) }; });
+        .map(function (i) { return { p: i.p, v: i.v, q: Math.min(99, Math.floor(i.q)), c: !!i.c }; });
     } catch (e) { return []; }
   }
   function guardar() {
@@ -432,15 +471,39 @@
   }
 
   // Convierte lo guardado en líneas completas, siempre con datos y precios actuales del catálogo.
+  function upsellActivo() { return !!(CONFIG.upsell && CONFIG.upsell.activo); }
+  function esRecomendado(pid) { return upsellActivo() && CONFIG.upsell.productosRecomendados.indexOf(pid) !== -1; }
+  // Cualquier producto "normal" (que no entró por el combo) dispara el upsell.
+  function hayDisparador() {
+    if (!upsellActivo()) return false;
+    return carrito.some(function (i) {
+      if (i.c) return false;
+      var p = getProducto(i.p);
+      if (!p) return false;
+      var v = getVariante(p, i.v);
+      return precioDe(p, v) !== null && v.stock !== false;
+    });
+  }
+  // Precio combo = descuento extra del upsell (ver CONFIG.upsell.acumulaPromo).
+  function precioCombo(lista) {
+    var k = (100 - CONFIG.upsell.descuento) / 100;
+    if (CONFIG.upsell.acumulaPromo) return Math.round(precioFinal(lista) * k);
+    return Math.min(precioFinal(lista), Math.round(lista * k));
+  }
   function lineas() {
     var out = [];
+    var combosOk = hayDisparador();
     carrito.forEach(function (i) {
       var p = getProducto(i.p);
       if (!p) return;
       var v = getVariante(p, i.v);
       var price = precioDe(p, v);
       if (price === null || v.stock === false) return;
-      out.push({ key: i.p + '|' + i.v, p: p, v: v, q: i.q, lista: price, price: precioFinal(price), title: titulo(p, v) });
+      var combo = !!(i.c && combosOk && esRecomendado(p.id));
+      out.push({
+        key: i.p + '|' + i.v + (i.c ? '|c' : ''), p: p, v: v, q: i.q, combo: combo,
+        lista: price, price: combo ? precioCombo(price) : precioFinal(price), title: titulo(p, v)
+      });
     });
     return out;
   }
@@ -459,15 +522,78 @@
     openCart();
   }
   function changeQty(key, delta) {
-    var parts = key.split('|');
-    carrito.forEach(function (i) { if (i.p === parts[0] && i.v === parts[1]) i.q += delta; });
-    carrito = carrito.filter(function (i) { return i.q > 0; }).map(function (i) { i.q = Math.min(99, i.q); return i; });
+    var parts = key.split('|'), esC = parts[2] === 'c';
+    carrito.forEach(function (i) { if (i.p === parts[0] && i.v === parts[1] && !!i.c === esC) i.q += delta; });
+    carrito = carrito.filter(function (i) { return i.q > 0; }).map(function (i) {
+      i.q = Math.min(i.c ? CONFIG.upsell.maxPorPedido : 99, i.q);
+      return i;
+    });
     guardar(); renderCart();
   }
   function removeFromCart(key) {
-    var parts = key.split('|');
-    carrito = carrito.filter(function (i) { return !(i.p === parts[0] && i.v === parts[1]); });
+    var parts = key.split('|'), esC = parts[2] === 'c';
+    carrito = carrito.filter(function (i) { return !(i.p === parts[0] && i.v === parts[1] && !!i.c === esC); });
     guardar(); renderCart();
+  }
+
+  /* ── Upsell: bloque "sumá a tu pedido" justo antes del botón de WhatsApp ── */
+  function upsellDisponibles() {
+    if (!upsellActivo() || !hayDisparador()) return [];
+    var out = [];
+    CONFIG.upsell.productosRecomendados.forEach(function (pid) {
+      if (out.length >= CONFIG.upsell.maxTarjetas) return;
+      var p = getProducto(pid);
+      if (!p) return;
+      if (carrito.some(function (i) { return i.p === p.id; })) return;   // ya lo tiene en el carrito
+      var vars = p.variantes.filter(function (v) { return v.stock !== false && precioDe(p, v) !== null; });
+      if (vars.length) out.push({ p: p, vars: vars });
+    });
+    return out;
+  }
+  function variantePara(up) {
+    return up.vars.filter(function (x) { return x.id === upsellVar[up.p.id]; })[0] || up.vars[0];
+  }
+  function renderUpsell() {
+    var box = document.getElementById('cart-upsell');
+    if (!box) return;
+    var ups = upsellDisponibles();
+    if (!ups.length) { box.innerHTML = ''; return; }
+    var cards = ups.map(function (up) {
+      var v = variantePara(up);
+      upsellVar[up.p.id] = v.id;
+      var lista = precioDe(up.p, v), comboPrecio = precioCombo(lista);
+      var texto = (CONFIG.upsell.textos && CONFIG.upsell.textos[up.p.id]) || CONFIG.upsell.texto;
+      var swatches = up.vars.length > 1
+        ? '<div class="flex items-center gap-1.5" role="radiogroup" aria-label="Elegir color">' + up.vars.map(function (x) {
+            var on = x.id === v.id;
+            return '<button type="button" role="radio" aria-checked="' + on + '" data-upsell-var="' + esc(up.p.id + '|' + x.id) + '" aria-label="' + esc(x.nombre) + '" title="' + esc(x.nombre) + '" class="w-6 h-6 border ' + (on ? 'border-primary ring-1 ring-primary/60' : 'border-titanium-border') + '" style="background:' + esc(x.color) + '"></button>';
+          }).join('') + '</div>'
+        : '<span></span>';
+      return '' +
+        '<div class="p-3.5 bg-surface-card border border-champagne-gold/40 flex gap-3">' +
+          '<div class="w-14 h-14 shrink-0 border border-titanium-border bg-surface-container-lowest overflow-hidden">' +
+            '<img class="w-full h-full object-cover" src="' + img(v.imagenes[0]) + '" alt="' + esc(titulo(up.p, v)) + '" onerror="Epsilon.imgFallback(this)"></div>' +
+          '<div class="flex-1 min-w-0">' +
+            '<span class="font-label-caps text-label-caps text-champagne-gold uppercase block mb-1">✦ Combo · ' + CONFIG.upsell.descuento + '% OFF</span>' +
+            '<p class="font-body-sm text-xs text-on-surface leading-snug">' + esc(texto) + ' ' +
+              '<span class="text-primary font-semibold whitespace-nowrap">' + (comboPrecio < lista ? '<span class="text-platinum-muted line-through font-light mr-1">' + fmt(lista) + '</span>' : '') + fmt(comboPrecio) + '</span></p>' +
+            '<div class="flex items-center justify-between gap-3 mt-2.5">' + swatches +
+              '<button type="button" data-upsell-add="' + esc(up.p.id) + '" class="px-3.5 py-2 border border-primary/60 text-primary hover:bg-primary-container hover:text-on-primary-container hover:border-primary transition-colors flex items-center gap-1.5 font-label-caps text-label-caps uppercase active:scale-95 whitespace-nowrap">' +
+                '<span class="material-symbols-outlined text-sm">add</span><span>Agregar</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+    box.innerHTML = '<div class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar">' + cards + '</div>';
+  }
+  function addCombo(pid) {
+    var up = upsellDisponibles().filter(function (u) { return u.p.id === pid; })[0];
+    if (!up) return;
+    var v = variantePara(up);
+    carrito.push({ p: up.p.id, v: v.id, q: 1, c: true });
+    guardar();
+    renderCart();
+    showToast('Combo agregado: ' + titulo(up.p, v));
   }
 
   function renderCart() {
@@ -482,10 +608,16 @@
     if (tot) tot.textContent = fmt(total);
     var dRow = document.getElementById('cart-discount-row'), dVal = document.getElementById('cart-discount');
     if (dRow) {
-      var hayDto = promoActiva() && totalLista > total;
+      var hayDto = totalLista > total;
+      var hayCombo = ls.some(function (l) { return l.combo; });
       dRow.classList.toggle('hidden', !hayDto);
       if (dVal) dVal.textContent = '− ' + fmt(totalLista - total);
+      var dLab = document.getElementById('cart-discount-label');
+      if (dLab) dLab.textContent = promoActiva()
+        ? 'Descuento ' + CONFIG.promo.nombre + (hayCombo ? ' + combo' : ' (' + CONFIG.promo.porcentaje + '%)')
+        : 'Descuento combo';
     }
+    renderUpsell();
 
     var box = document.getElementById('cart-items-container');
     var btn = document.getElementById('whatsapp-checkout-btn');
@@ -509,7 +641,8 @@
             '<img class="w-full h-full object-cover" src="' + img(l.v.imagenes[0]) + '" alt="" onerror="Epsilon.imgFallback(this)"></a>' +
           '<div class="flex-1 min-w-0">' +
             '<a href="' + url + '" class="font-display text-body-md text-on-surface leading-snug line-clamp-2 hover:text-primary transition-colors">' + esc(l.title) + '</a>' +
-            '<span class="font-body-sm text-champagne-gold font-medium block mt-0.5">' + (promoActiva() ? '<span class="text-platinum-muted line-through text-xs font-light mr-1.5">' + fmt(l.lista * l.q) + '</span>' : '') + fmt(l.price * l.q) + (l.q > 1 ? ' <span class="text-platinum-muted font-light">(' + l.q + ' × ' + fmt(l.price) + ')</span>' : '') + '</span>' +
+            '<span class="font-body-sm text-champagne-gold font-medium block mt-0.5">' + (l.price < l.lista ? '<span class="text-platinum-muted line-through text-xs font-light mr-1.5">' + fmt(l.lista * l.q) + '</span>' : '') + fmt(l.price * l.q) + (l.q > 1 ? ' <span class="text-platinum-muted font-light">(' + l.q + ' × ' + fmt(l.price) + ')</span>' : '') + '</span>' +
+            (l.combo ? '<span class="font-label-caps text-label-caps text-champagne-light uppercase block mt-0.5">✦ Precio combo</span>' : '') +
           '</div>' +
           '<div class="flex items-center border border-titanium-border bg-surface-elevated">' +
             '<button type="button" data-qty="-1" data-key="' + esc(l.key) + '" aria-label="Quitar una unidad" class="w-7 h-7 text-platinum-muted hover:text-on-surface">−</button>' +
@@ -530,12 +663,15 @@
     ls.forEach(function (l) {
       total += l.price * l.q;
       totalLista += l.lista * l.q;
-      txt.push('• ' + l.q + 'x ' + l.title + ' — ' + fmt(l.price * l.q));
+      txt.push('• ' + l.q + 'x ' + l.title + ' — ' + fmt(l.price * l.q) + (l.combo ? ' (precio combo)' : ''));
       var u = absUrl(productUrl(l.p.id, l.p.variantes.length > 1 ? l.v.id : null));
       if (u) txt.push('  ' + u);
     });
-    if (promoActiva() && totalLista > total) {
-      txt.push('', 'Promo ' + CONFIG.promo.nombre + ' ' + CONFIG.promo.porcentaje + '% OFF incluida (ahorro: ' + fmt(totalLista - total) + ').');
+    if (totalLista > total) {
+      var inc = [];
+      if (promoActiva()) inc.push('Promo ' + CONFIG.promo.nombre + ' ' + CONFIG.promo.porcentaje + '% OFF');
+      if (ls.some(function (l) { return l.combo; })) inc.push('combo ' + CONFIG.upsell.descuento + '% OFF');
+      txt.push('', 'Incluye ' + inc.join(' + ') + ' (ahorro: ' + fmt(totalLista - total) + ').');
     }
     txt.push('', 'Total estimado: ' + fmt(total), '', 'Por favor, coordinemos forma de pago y despacho.');
     window.open(waLink(txt.join('\n')), '_blank', 'noopener');
@@ -583,10 +719,11 @@
         '<div class="p-6 border-t border-titanium-border bg-surface-base space-y-4">' +
           '<div class="space-y-2">' +
             '<div class="flex justify-between font-body-sm text-platinum-muted"><span>Subtotal</span><span id="cart-subtotal">$ 0</span></div>' +
-            '<div id="cart-discount-row" class="hidden flex justify-between font-body-sm text-champagne-light"><span>Descuento ' + esc(CONFIG.promo.nombre) + ' (' + CONFIG.promo.porcentaje + '%)</span><span id="cart-discount">− $ 0</span></div>' +
+            '<div id="cart-discount-row" class="hidden flex justify-between font-body-sm text-champagne-light"><span id="cart-discount-label">Descuento ' + esc(CONFIG.promo.nombre) + ' (' + CONFIG.promo.porcentaje + '%)</span><span id="cart-discount">− $ 0</span></div>' +
             '<div class="flex justify-between font-body-sm text-platinum-muted"><span>Entrega / Envío</span><span class="text-primary font-medium">A convenir</span></div>' +
             '<div class="flex justify-between font-display text-headline-sm text-on-surface pt-2 border-t border-titanium-border"><span>Total</span><span class="text-primary" id="cart-total">$ 0</span></div>' +
           '</div>' +
+          '<div id="cart-upsell"></div>' +
           '<button type="button" id="whatsapp-checkout-btn" class="w-full py-4 bg-primary-container text-on-primary-container font-label-caps text-label-caps tracking-widest uppercase hover:bg-primary-container/85 border border-primary/40 transition-all flex items-center justify-center gap-2 font-semibold active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">' +
             '<span class="material-symbols-outlined text-lg">chat</span><span>Enviar pedido por WhatsApp</span></button>' +
           '<p class="font-body-sm text-center text-platinum-muted text-xs font-light">Se abrirá WhatsApp con tu pedido ya armado para coordinar pago y envío.</p>' +
@@ -679,6 +816,10 @@
       if (t.closest('[data-cart-open]')) { openCart(); return; }
       var qty = t.closest('[data-qty]');
       if (qty) { changeQty(qty.getAttribute('data-key'), parseInt(qty.getAttribute('data-qty'), 10)); return; }
+      var uv = t.closest('[data-upsell-var]');
+      if (uv) { var pv = uv.getAttribute('data-upsell-var').split('|'); upsellVar[pv[0]] = pv[1]; renderUpsell(); return; }
+      var ua = t.closest('[data-upsell-add]');
+      if (ua) { addCombo(ua.getAttribute('data-upsell-add')); return; }
       var rm = t.closest('[data-remove]');
       if (rm) { removeFromCart(rm.getAttribute('data-remove')); return; }
       if (t.closest('[data-cart-close]')) closeCart();
